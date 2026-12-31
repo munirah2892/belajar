@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Admin Matematika15</title>
+<style>
+:root{--ink:#2f2817;--sub:#6e6451;--t2:#845500;--bg:#fff8e6;--g:#eddfb6;--k:#fbb602;--m:#b3261e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Nunito,system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:none!important}:focus-visible{outline:3px solid #0a7894;outline-offset:2px}
+header{background:var(--k);padding:14px 20px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}header h1{margin:0 auto 0 0;font-size:1.25rem}
+main{max-width:1080px;margin:0 auto;padding:20px 16px 60px}h2{font-size:1.35rem;margin:0 0 6px}p{margin:.4rem 0 1rem}
+.tb{display:flex;gap:4px;border-bottom:1px solid var(--g);margin-bottom:22px;overflow-x:auto}.tb button{border:0;background:none;padding:12px 14px;font-weight:700;border-bottom:4px solid transparent;white-space:nowrap}.tb [aria-selected=true]{border-color:var(--k)}
+.b{border:1.5px solid #cdbb8a;background:#fff;border-radius:8px;min-height:44px;padding:8px 16px;font-weight:700}.u{background:#00c8be;border-color:#00c8be;color:#06282b}
+input,select,textarea{border:1.5px solid #a8987a;border-radius:8px;min-height:44px;padding:8px 12px;background:#fff}textarea{width:100%;min-height:200px;font-family:ui-monospace,monospace;font-size:.95rem}
+label{font-weight:700;display:grid;gap:4px}.br{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:16px}
+.gs{overflow-x:auto;background:#fff;border-radius:10px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:10px 12px;text-align:right;border-bottom:1px solid #f3e9cc;white-space:nowrap}th{font-size:.9rem;color:var(--sub)}.ki{text-align:left}td.ki button{border:0;background:none;padding:4px 0;font-weight:700;text-decoration:underline;text-align:left}
+.nol td{color:var(--sub)}.pesan{font-weight:700;min-height:1.5em}.gl{color:var(--m)}
+#lg{max-width:380px;margin:8vh auto;background:#fff;border-radius:14px;padding:26px;display:grid;gap:14px}
+dialog{border:0;border-radius:14px;padding:22px;width:min(720px,calc(100vw - 24px));color:var(--ink)}dialog::backdrop{background:rgba(47,40,23,.55)}
+</style></head><body>
+<header><h1>Admin Matematika15</h1><button class="b" id="klr" hidden>Keluar</button></header>
+<main>
+<form id="lg"><h2>Masuk guru</h2><label>Email<input id="em" type="email" autocomplete="username" required></label><label>Password<input id="pw" type="password" autocomplete="current-password" required></label><button class="b u">Masuk</button><p class="pesan gl" id="lp" role="alert"></p></form>
+<div id="ap" hidden>
+<div class="tb" role="tablist"><button role="tab" data-t="r">Keaktifan</button><button role="tab" data-t="l">Buka dan tutup latihan</button><button role="tab" data-t="m">Tambah murid</button></div>
+<p class="pesan" id="ps" role="status"></p>
+<section data-s="r"><div class="br"><label>Kelas<select id="kl"></select></label><label>Waktu<select id="hr"><option value="7">7 hari terakhir</option><option value="30">30 hari terakhir</option><option value="">Sejak awal</option></select></label><button class="b" id="mu">Muat ulang</button><button class="b" id="un">Unduh untuk Excel</button></div>
+<p id="rk"></p><div class="gs"><table><thead><tr><th>No.</th><th class="ki">Nama</th><th class="ki">Kelas</th><th>Latihan selesai</th><th>Tes dikerjakan</th><th>Hari aktif</th><th>Slide dibuka</th><th>Rata-rata tes</th><th class="ki">Terakhir aktif</th></tr></thead><tbody id="tr"></tbody></table></div>
+<p style="margin-top:14px;color:var(--sub)">Urutan dari yang paling banyak mengerjakan latihan dan tes. Hari aktif dihitung kalau ada kegiatan baru pada hari itu. Rata-rata tes memakai nilai terbaik tiap pertemuan, sejak awal. Slide baru tercatat setelah murid login.</p></section>
+<section data-s="l"><p>Latihan yang ditutup tidak bisa dikerjakan, tetapi materinya tetap terbuka.</p><div class="gs"><table><thead><tr><th>Pertemuan</th><th class="ki">Judul</th><th class="ki">Latihan dan tes</th></tr></thead><tbody id="tl"></tbody></table></div></section>
+<section data-s="m"><p>Salin tiga kolom dari spreadsheet dengan urutan <b>NISN, Nama, Kelas</b>, lalu tempel di sini. NISN yang sudah ada akan diperbarui nama dan kelasnya.</p><label>Daftar murid<textarea id="dm" spellcheck="false" placeholder="0012345678	Nama Murid	XI-1"></textarea></label><p class="pesan" id="pr"></p><button class="b u" id="sm">Simpan murid</button></section>
+</div></main>
+<dialog id="dg" aria-labelledby="dj"></dialog>
+<script src="pengaturan.js"></script>
+<script>
+const $=i=>document.getElementById(i),C=window.PORTAL||{},K='admin-sesi',am=t=>{const d=document.createElement('i');d.textContent=t??'';return d.innerHTML.replace(/"/g,'&quot;')};
+let S=null,D=[];try{S=JSON.parse(sessionStorage.getItem(K))}catch{}
+const simpan=v=>{S=v;try{v?sessionStorage.setItem(K,JSON.stringify(v)):sessionStorage.removeItem(K)}catch{}};
+async function token(jenis,isi){const r=await fetch(`${C.url}/auth/v1/token?grant_type=${jenis}`,{method:'POST',headers:{apikey:C.kunci,'Content-Type':'application/json'},body:JSON.stringify(isi)});if(!r.ok)throw Error(r.status>=500?'server':'tolak');const j=await r.json();simpan({a:j.access_token,r:j.refresh_token})}
+async function rpc(n,isi={},ulang){const r=await fetch(`${C.url}/rest/v1/rpc/${n}`,{method:'POST',headers:{apikey:C.kunci,Authorization:'Bearer '+S.a,'Content-Type':'application/json'},body:JSON.stringify(isi)});
+if(r.status===401&&!ulang){try{await token('refresh_token',{refresh_token:S.r})}catch{tampil(false);throw Error('Sesi berakhir. Masuk lagi.')}return rpc(n,isi,1)}
+const t=await r.text(),j=t?JSON.parse(t):null;if(!r.ok)throw Error(j?.code==='42501'?'Akun ini belum dijadikan admin. Jalankan jadikan-admin.sql dulu.':'Belum berhasil: '+(j?.message||r.status));return j}
+const kabar=(t,g)=>{$('ps').textContent=t;$('ps').className='pesan'+(g?' gl':'')};
+const coba=f=>async(...a)=>{try{await f(...a)}catch(e){const p=e instanceof TypeError?'Tidak tersambung ke server. Periksa internet.':e.message;if(!S)$('lp').textContent=p;else kabar(p,1)}};
+function tampil(m){if(!m)simpan(null);$('lg').hidden=m;$('ap').hidden=!m;$('klr').hidden=!m;if(m)tab('r')}
+const tab=coba(async t=>{kabar('');document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));document.querySelectorAll('[data-s]').forEach(s=>s.hidden=s.dataset.s!==t);if(t==='r')await rekap();if(t==='l')await latihan()});
+document.querySelector('.tb').onclick=e=>{const b=e.target.closest('[data-t]');if(b)tab(b.dataset.t)};
+$('lg').onsubmit=async e=>{e.preventDefault();$('lp').textContent='';if(!C.url||!C.kunci){$('lp').textContent='pengaturan.js belum diisi.';return}
+try{await token('password',{email:$('em').value.trim(),password:$('pw').value});$('pw').value='';tampil(true)}catch(x){$('lp').textContent=x.message==='tolak'?'Email atau password belum cocok.':'Tidak tersambung ke server. Coba lagi.'}};
+$('klr').onclick=()=>{tampil(false);$('tr').innerHTML='';D=[]};
+const tgl=t=>t?new Date(t).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Belum pernah';
+async function rekap(){D=await rpc('admin_rekap',{p_hari:$('hr').value?+$('hr').value:null});const l=$('kl').value,ks=[...new Set(D.map(x=>x.kelas))].sort((a,b)=>a.localeCompare(b,'id',{numeric:true}));$('kl').innerHTML='<option value="">Semua kelas</option>'+ks.map(k=>`<option>${am(k)}</option>`).join('');$('kl').value=ks.includes(l)?l:'';gambar()}
+const pilih=()=>D.filter(x=>!$('kl').value||x.kelas===$('kl').value);
+function gambar(){const d=pilih(),a=d.filter(x=>x.hari>0).length;$('rk').innerHTML=d.length?`<b>${a} dari ${d.length} murid</b> aktif pada waktu ini.`:'Belum ada murid. Isi dulu lewat tab Tambah murid.';
+$('tr').innerHTML=d.map((x,i)=>`<tr class="${x.hari?'':'nol'}"><td>${i+1}</td><td class="ki"><button data-id="${x.id}">${am(x.nama)}</button></td><td class="ki">${am(x.kelas)}</td><td>${x.latihan}</td><td>${x.tes}</td><td>${x.hari}</td><td>${x.slide}</td><td>${x.nilai??'–'}</td><td class="ki">${tgl(x.terakhir)}</td></tr>`).join('')}
+$('kl').onchange=gambar;$('hr').onchange=coba(rekap);$('mu').onclick=coba(rekap);
+$('un').onclick=()=>{const q=v=>{v=String(v??'');if(/^[=+\-@\t]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'},b=[['No','NISN','Nama','Kelas','Latihan selesai','Tes dikerjakan','Hari aktif','Slide dibuka','Rata-rata tes','Terakhir aktif'].map(q)];
+pilih().forEach((x,i)=>b.push([i+1,`="${x.nisn}"`,...[x.nama,x.kelas,x.latihan,x.tes,x.hari,x.slide,x.nilai,tgl(x.terakhir)].map(q)]));
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+b.map(r=>r.join(';')).join('\r\n')],{type:'text/csv'}));a.download=`Keaktifan ${$('kl').value||'semua kelas'}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3)};
+$('tr').onclick=coba(async e=>{const b=e.target.closest('[data-id]');if(!b)return;const x=D.find(m=>m.id===+b.dataset.id),r=await rpc('admin_rincian',{p_id:x.id});
+$('dg').innerHTML=`<h2 id="dj">${am(x.nama)}</h2><p>${am(x.kelas)}, NISN ${am(x.nisn)}. ${x.sudah_masuk?'PIN sudah dibuat.':'Belum pernah login.'}</p><div class="gs"><table><thead><tr><th>Pert.</th><th class="ki">Judul</th><th>Slide</th><th>Latihan</th><th>Tes</th><th>Nilai terbaik</th></tr></thead><tbody>${r.map(p=>`<tr class="${p.terakhir?'':'nol'}"><td>${p.no}</td><td class="ki" style="white-space:normal;min-width:180px">${am(p.judul)}</td><td>${p.slide}</td><td>${p.latihan}</td><td>${p.tes_kali} kali</td><td>${p.nilai??'–'}</td></tr>`).join('')}</tbody></table></div><div class="br" style="margin:18px 0 0"><button class="b u" id="tp">Tutup</button>${x.sudah_masuk?'<button class="b" id="rs">Atur ulang PIN</button>':''}</div>`;
+$('tp').onclick=()=>$('dg').close();if($('rs'))$('rs').onclick=coba(async()=>{if(!confirm(`Hapus PIN ${x.nama}? Murid ini akan membuat PIN baru saat masuk. Catatan kegiatannya tidak hilang.`))return;await rpc('admin_reset_pin',{p_id:x.id});$('dg').close();await rekap();kabar(`PIN ${x.nama} sudah dihapus.`)});$('dg').showModal()});
+async function latihan(){const t=await rpc('admin_pertemuan');$('tl').innerHTML=t.map(p=>`<tr><td>${p.no}</td><td class="ki" style="white-space:normal">${am(p.judul)}</td><td class="ki"><button class="b" data-no="${p.no}" data-b="${p.buka?1:0}">${p.buka?'Terbuka, ketuk untuk menutup':'Tertutup, ketuk untuk membuka'}</button></td></tr>`).join('')}
+$('tl').onclick=coba(async e=>{const b=e.target.closest('[data-no]');if(!b)return;b.disabled=true;await rpc('admin_buka',{p_no:+b.dataset.no,p_buka:b.dataset.b==='0'});await latihan();kabar(`Pertemuan ${b.dataset.no} sekarang ${b.dataset.b==='0'?'terbuka':'tertutup'}.`)});
+$('sm').onclick=coba(async()=>{const m=[],g=[];$('dm').value.split(/\r?\n/).forEach((r,i)=>{if(!r.trim())return;const[n,a,k]=r.split(/\t|;/).map(x=>x?.trim()),d=(n||'').replace(/[\s']/g,'');if(i===0&&/nisn/i.test(n))return;if(!/^\d{7,10}$/.test(d)||!a||!k||a.length>120||k.length>30)g.push(i+1);else m.push({nisn:d,nama:a,kelas:k})});
+const p=$('pr');p.className='pesan gl';if(g.length){p.textContent=`Belum disimpan. Periksa baris ${g.slice(0,10).join(', ')}${g.length>10?', dan lainnya':''}: harus berisi NISN (10 angka), nama, dan kelas.`;return}if(!m.length){p.textContent='Daftarnya masih kosong.';return}
+const n=await rpc('admin_murid',{p_data:m});p.className='pesan';p.textContent=`${n} murid tersimpan.`;$('dm').value=''});
+if(S&&C.url)tampil(true);
+</script></body></html>
