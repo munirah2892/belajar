@@ -471,7 +471,7 @@ document.querySelectorAll('.tb button').forEach((t,n)=>t.setAttribute('aria-sele
 $('sbl').onclick=()=>ke(UR[UR.indexOf(kini)-1]);$('brt').onclick=()=>ke(UR[UR.indexOf(kini)+1]);document.addEventListener('click',e=>{const b=e.target.closest('[data-ke]'),q=e.target.closest('[data-pl]'),r=e.target.closest('[data-rm]');if(q){pasang(+q.dataset.pl);ke('0')}else if(b)ke(b.dataset.ke);else if(r)rumah()});$('bm').onclick=()=>{document.body.classList.add('bk');$('di').querySelector('button').focus()};$('tp').onclick=()=>document.body.classList.remove('bk');addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('bk')});
 if(BY)rumah();else{document.querySelectorAll('.lt').forEach(x=>x.remove());pasang(MTR[0].no);ke('0',1)}
 
-</script><script src="pengaturan.js"></script><script>// Materi bebas dibuka. Latihan dan tes meminta login, lalu kegiatannya dicatat.
+</script><script src="pengaturan.js"></script><script>// Materi dan latihan bebas dibuka. Tes meminta login. Kegiatan yang sudah masuk dicatat.
 // Pasang di HTML web murid, tepat sebelum </body>:
 //   (sudah disatukan ke dalam tiap halaman, tidak perlu berkas portal.js)
 // Berkas ini juga dipakai index.html untuk login dan avatar.
@@ -595,15 +595,15 @@ if(BY)rumah();else{document.querySelectorAll('.lt').forEach(x=>x.remove());pasan
 
   // mode: 'murid', 'umum', atau 'daftar'
   function login(lalu, mode = 'murid') {
-    if (!C.url || !C.kunci) return info('Latihan belum siap', 'Login belum disambungkan ke server. Materi tetap bisa dibaca.');
+    if (!C.url || !C.kunci) return info('Login belum siap', 'Login belum disambungkan ke server. Materi tetap bisa dibaca.');
     const isi = {
       murid: `<label>Kelas<select id="ptk" required><option value="">Memuat…</option></select></label><label>Nama<select id="ptn" required disabled><option value="">Pilih kelas dulu</option></select></label>
-<div id="ptb" class="kl">${sandi('ptp', 'Password')}<p>Pakai password yang sama dengan portal Cek Kelengkapan Nilai. Belum punya? Kosongkan saja, lalu tekan Masuk.</p></div>`,
+<div id="ptb" class="kl">${sandi('ptp', 'Password')}<p>${PG === 'smater' ? 'Pakai password yang diberikan gurumu.' : PG === 'latihan' ? 'Pakai password yang sama dengan situs belajar atau SMATER.' : 'Pakai password yang sama dengan portal Cek Kelengkapan Nilai.'} Belum punya? Kosongkan saja, lalu tekan Masuk.</p></div>`,
       umum: `${isian('pta', 'Nama pengguna', 'autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" required')}${sandi('ptp', 'Password')}<p>Belum punya akun? <button type="button" class="tk" id="ptd">Daftar akun baru</button></p>`,
       daftar: `${isian('ptm', 'Nama lengkap', 'autocomplete="name" maxlength="80" required')}${isian('pts', 'Asal sekolah', 'maxlength="80" required')}${isian('pta', 'Nama pengguna', 'autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" required')}${sandi('ptp', 'Password, minimal 6 karakter', 1)}${sandi('ptq', 'Ulangi password', 1)}`
     }[mode];
-    dg.innerHTML = `<form novalidate><h2 id="ptj">${mode === 'daftar' ? 'Daftar akun umum' : 'Masuk untuk latihan'}</h2>
-${mode === 'daftar' ? '<p>Untuk yang bukan murid MtL SMAN 15 Bandung.</p>' : `<p>Materi bebas dibaca siapa saja. Latihan dan tes memerlukan akun.</p><div class="pl"><button type="button" data-m="murid" aria-pressed="${mode === 'murid'}">Murid SMAN 15</button><button type="button" data-m="umum" aria-pressed="${mode === 'umum'}">Umum</button></div>`}
+    dg.innerHTML = `<form novalidate><h2 id="ptj">${mode === 'daftar' ? 'Daftar akun umum' : PG === 'mtl' ? 'Masuk' : 'Masuk untuk latihan'}</h2>
+${mode === 'daftar' ? `<p>Untuk yang bukan murid ${PG === 'smater' ? 'SMA Terbuka ' : PG === 'latihan' ? '' : 'MtL '}SMAN 15 Bandung.</p>` : `<p>${PG === 'latihan' ? 'Siapa saja boleh ikut. Akun dipakai untuk menyimpan nilai dan poinmu.' : PG === 'mtl' ? 'Materi dan latihan bebas untuk siapa saja. Tes memerlukan akun, dan poinmu baru dihitung setelah masuk.' : 'Materi bebas dibaca siapa saja. Latihan dan tes memerlukan akun.'}</p><div class="pl"><button type="button" data-m="murid" aria-pressed="${mode === 'murid'}">${PG === 'smater' ? 'Murid SMA Terbuka' : 'Murid SMAN 15'}</button><button type="button" data-m="umum" aria-pressed="${mode === 'umum'}">Umum</button></div>`}
 ${isi}<p class="sl" role="alert" hidden></p><p class="br"><button type="button" class="v tt">Kembali</button><button class="v u">${mode === 'daftar' ? 'Daftar' : 'Masuk'}</button></p></form>`;
     if (!dg.open) dg.showModal();
     const q = s => dg.querySelector(s), form = q('form'), sl = q('.sl'), salah = t => { sl.textContent = t; sl.hidden = !t };
@@ -615,7 +615,7 @@ ${isi}<p class="sl" role="alert" hidden></p><p class="br"><button type="button" 
     if (mode === 'murid') {
       const K = q('#ptk'), N = q('#ptn'), opsi = (v, t) => `<option value="${v}">${aman(t)}</option>`, awal = q('#ptb').innerHTML;
       const biasa = () => { if (baru) { baru = false; q('#ptb').innerHTML = awal; q('.u').textContent = 'Masuk' } salah('') };
-      rpc('daftar_kelas', {}).then(d => {
+      rpc('daftar_kelas', PG === 'mtl' ? {} : { p_program: PG }).then(d => {
         if (!masih()) return;
         K.innerHTML = opsi('', d.length ? 'Pilih kelas' : 'Belum ada kelas') + d.map(k => `<option>${aman(k)}</option>`).join('');
       }).catch(() => { if (masih()) { K.innerHTML = opsi('', 'Belum termuat'); salah(PUTUS) } });
@@ -646,6 +646,8 @@ ${isi}<p class="sl" role="alert" hidden></p><p class="br"><button type="button" 
           const lama = baca(KM, null); if (lama && lama !== r.id) hapus();
           tulis(KM, r.id); sesi = { token: r.token }; ingat(r);
           try { await muat() } catch {}
+          // latihan yang dikerjakan sebelum masuk ikut dihitung
+          if (!lama && PG === 'mtl') Object.keys(localStorage).filter(k => k.startsWith(AW) && Object.keys(baca(k, {}).b || {}).length).forEach(k => antre(+k.slice(AW.length)));
           status(); dg.close(); lalu?.(); kirim(); return;
         }
         if (r.status === 'buat_sandi') {
@@ -672,7 +674,7 @@ ${isi}<p class="sl" role="alert" hidden></p><p class="br"><button type="button" 
     if (WEB) {
       const buat = sisi => {
         const d = document.createElement('div'); d.className = 'pn';
-        d.innerHTML = (sesi ? `<a href="./">${gambar(sesi)}<span>${aman(sesi.nama)}</span></a><button type="button">Keluar</button>` : '<button type="button">Masuk untuk latihan</button>') + (sisi ? '<a href="./">Ke beranda</a>' : '');
+        d.innerHTML = (sesi ? `<a href="./">${gambar(sesi)}<span>${aman(sesi.nama)}</span></a><button type="button">Keluar</button>` : '<button type="button">Masuk</button>') + (sisi ? '<a href="./">Ke beranda</a>' : '');
         d.querySelector('button').onclick = () => sesi ? keluar() : login(); return d;
       };
       document.querySelector('#sb .mk')?.after(buat(1));
@@ -696,11 +698,11 @@ ${isi}<p class="sl" role="alert" hidden></p><p class="br"><button type="button" 
       k = String(k);
       if (!terkunci(k)) { keAsli(k, awal); if (k === '0') pasangVideo(); return }
       const no = P.no, buka = () => {
-        if (tutup.includes(no)) return info('Latihan sedang ditutup', 'Gurumu belum membuka latihan ini. Materinya tetap bisa dibaca.');
+        if (tutup.includes(no)) return info(k === 'tes' ? 'Tes sedang ditutup' : 'Latihan sedang ditutup', 'Gurumu belum membuka bagian ini. Materinya tetap bisa dibaca.');
         if (P?.no === no) keAsli(k);
       };
       document.body.classList.remove('bk');
-      sesi ? buka() : login(buka);
+      sesi || k !== 'tes' ? buka() : login(buka);
     };
     rumah = () => { rumahAsli(); status() };
     gtes = hs => { if (hs && P) { const T = P.tes; antre(P.no, T.filter((t, i) => jw[i] === t.k).length * 100 / T.length) } gtesAsli(hs) };
